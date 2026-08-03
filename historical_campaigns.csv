@@ -1,0 +1,21 @@
+campaign_id,restaurant_id,restaurant_name,day_of_week,time_window,capacity,current_orders,unused_capacity,discount_percent,target_segment,target_count,duration_minutes,orders_generated,incremental_revenue,timestamp
+C-1001,R001,Burger House,Friday,18:00-19:00,100,42,58,15,nearby_repeat_customers,180,45,31,387,2026-05-01T18:05:00
+C-1002,R001,Burger House,Friday,18:00-19:00,100,50,50,10,new_nearby_customers,150,45,8,96,2026-05-08T18:05:00
+C-1003,R001,Burger House,Friday,18:00-19:00,100,45,55,20,nearby_repeat_customers,190,45,35,410,2026-05-15T18:10:00
+C-1004,R001,Burger House,Friday,18:30-19:30,100,48,52,15,nearby_repeat_customers,175,45,29,362,2026-05-22T18:35:00
+C-1005,R001,Burger House,Friday,18:00-19:00,100,55,45,10,loyalty_members,120,30,14,168,2026-05-29T18:00:00
+C-1006,R001,Burger House,Saturday,12:00-13:00,100,70,30,10,nearby_repeat_customers,100,30,9,108,2026-05-02T12:05:00
+C-1007,R001,Burger House,Tuesday,19:00-20:00,100,60,40,15,new_nearby_customers,140,45,17,213,2026-05-05T19:05:00
+C-1008,R002,Taco Loft,Friday,18:00-19:00,80,30,50,15,nearby_repeat_customers,160,45,27,324,2026-05-01T18:05:00
+C-1009,R002,Taco Loft,Friday,17:30-18:30,80,25,55,20,nearby_repeat_customers,170,45,33,396,2026-05-08T17:35:00
+C-1010,R002,Taco Loft,Friday,18:00-19:00,80,35,45,10,new_nearby_customers,130,30,10,120,2026-05-15T18:00:00
+C-1011,R002,Taco Loft,Saturday,13:00-14:00,80,50,30,10,loyalty_members,90,30,7,84,2026-05-02T13:05:00
+C-1012,R002,Taco Loft,Wednesday,19:00-20:00,80,55,25,15,nearby_repeat_customers,110,30,12,144,2026-05-06T19:05:00
+C-1013,R003,Sushi Nook,Friday,18:00-19:00,60,20,40,15,nearby_repeat_customers,120,45,20,280,2026-05-01T18:05:00
+C-1014,R003,Sushi Nook,Friday,18:30-19:30,60,18,42,20,nearby_repeat_customers,130,45,24,336,2026-05-08T18:35:00
+C-1015,R003,Sushi Nook,Friday,18:00-19:00,60,25,35,10,new_nearby_customers,100,30,6,84,2026-05-15T18:00:00
+C-1016,R003,Sushi Nook,Sunday,12:00-13:00,60,40,20,10,loyalty_members,70,30,5,70,2026-05-03T12:05:00
+C-1017,R001,Burger House,Friday,18:00-19:00,100,38,62,15,nearby_repeat_customers,185,45,33,410,2026-06-05T18:05:00
+C-1018,R001,Burger House,Friday,18:00-19:00,100,44,56,20,new_nearby_customers,160,45,22,264,2026-06-12T18:05:00
+C-1019,R002,Taco Loft,Friday,18:00-19:00,80,28,52,15,nearby_repeat_customers,155,45,28,336,2026-06-05T18:05:00
+C-1020,R003,Sushi Nook,Friday,18:00-19:00,60,22,38,15,nearby_repeat_customers,115,45,21,294,2026-06-05T18:05:00

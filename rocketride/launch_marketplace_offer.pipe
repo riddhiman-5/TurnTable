@@ -1,0 +1,30 @@
+{
+  "name": "launch_marketplace_offer",
+  "description": "Executes a marketplace rescue offer. Receives the agreed offer as JSON on the webhook lane and returns the dispatch acknowledgement to the calling client.",
+  "version": 1,
+  "source": "offer_in",
+  "components": [
+    {
+      "id": "offer_in",
+      "provider": "webhook",
+      "name": "Offer input",
+      "description": "Receives {campaign_id, restaurant_id, action, discount_percent, target_segment, target_count, duration_minutes} from the Marketplace Rescue backend.",
+      "config": {}
+    },
+    {
+      "id": "dispatch_ack",
+      "provider": "response",
+      "name": "Dispatch acknowledgement",
+      "description": "Returns the executed offer back to the client as the campaign record.",
+      "config": {
+        "laneName": "text"
+      },
+      "input": [
+        {
+          "lane": "text",
+          "from": "offer_in"
+        }
+      ]
+    }
+  ]
+}

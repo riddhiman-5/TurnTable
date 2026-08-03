@@ -1,0 +1,26 @@
+campaign_id,restaurant_id,restaurant_name,day_of_week,time_window,context_tag,capacity,expected_orders,current_orders,unused_capacity,minutes_remaining,offer_type,discount_percent,target_segment,segment_conversion_rate,target_count,duration_minutes,orders_generated,incremental_revenue,discount_cost,restaurant_margin_percent,margin_impact,timestamp
+C-2001,R001,Burger House,Friday,18:00-19:00,normal,100,78,35,65,45,discount,15,nearby_repeat_customers,0.17,180,45,31,387,58,22,positive,2026-05-01T18:32:00
+C-2002,R001,Burger House,Friday,18:00-19:00,normal,100,75,38,62,45,discount,10,new_customers,0.04,150,45,7,84,8,22,positive,2026-05-08T18:31:00
+C-2003,R001,Burger House,Friday,18:00-19:00,normal,100,80,33,67,45,free_delivery,0,nearby_repeat_customers,0.11,190,45,19,228,38,22,neutral,2026-05-15T18:30:00
+C-2004,R001,Burger House,Friday,18:30-19:30,normal,100,76,40,60,40,discount,20,nearby_repeat_customers,0.19,175,45,29,341,68,22,negative,2026-05-22T18:35:00
+C-2005,R001,Burger House,Friday,18:00-19:00,rain,100,60,25,35,45,discount,15,nearby_repeat_customers,0.15,150,45,20,250,38,22,positive,2026-05-29T18:33:00
+C-2006,R001,Burger House,Saturday,12:00-13:00,normal,100,90,70,20,30,discount,10,nearby_repeat_customers,0.09,100,30,9,108,11,22,neutral,2026-05-02T12:05:00
+C-2007,R001,Burger House,Tuesday,18:30-19:30,normal,100,72,35,37,45,discount,15,far_away_customers,0.01,140,45,1,13,2,22,negative,2026-05-05T18:32:00
+C-2008,R001,Burger House,Friday,18:00-19:00,local_event,100,85,50,35,40,discount,10,nearby_repeat_customers,0.12,120,30,14,168,14,22,positive,2026-06-05T18:34:00
+C-2009,R001,Burger House,Friday,18:00-19:00,normal,100,79,36,64,45,discount,15,nearby_repeat_customers,0.18,185,45,33,410,62,22,positive,2026-06-12T18:31:00
+C-2010,R001,Burger House,Friday,18:00-19:00,normal,100,77,42,58,45,free_delivery,0,new_customers,0.05,160,45,8,96,32,22,neutral,2026-06-19T18:30:00
+C-2011,R002,Taco Loft,Friday,17:30-18:30,normal,80,62,30,50,45,discount,15,nearby_repeat_customers,0.16,160,45,26,312,47,19,positive,2026-05-01T17:35:00
+C-2012,R002,Taco Loft,Friday,18:00-19:00,normal,80,58,25,55,45,discount,20,nearby_repeat_customers,0.20,170,45,34,408,68,19,neutral,2026-05-08T18:03:00
+C-2013,R002,Taco Loft,Friday,18:00-19:00,normal,80,60,35,45,45,discount,10,new_customers,0.06,130,30,8,96,10,19,neutral,2026-05-15T18:01:00
+C-2014,R002,Taco Loft,Saturday,13:00-14:00,normal,80,65,50,15,30,discount,10,nearby_repeat_customers,0.08,90,30,7,84,9,19,neutral,2026-05-02T13:05:00
+C-2015,R002,Taco Loft,Wednesday,19:00-20:00,normal,80,55,30,25,45,discount,15,far_away_customers,0.01,110,30,1,12,2,19,negative,2026-05-06T19:04:00
+C-2016,R002,Taco Loft,Friday,18:00-19:00,rain,80,50,20,30,45,free_delivery,0,nearby_repeat_customers,0.13,140,45,18,216,32,19,positive,2026-06-05T18:04:00
+C-2017,R003,Sushi Nook,Friday,18:00-19:00,normal,60,45,20,25,45,discount,15,nearby_repeat_customers,0.17,120,45,20,280,30,26,positive,2026-05-01T18:05:00
+C-2018,R003,Sushi Nook,Friday,18:30-19:30,normal,60,42,18,24,45,discount,20,nearby_repeat_customers,0.20,130,45,26,364,49,26,positive,2026-05-08T18:33:00
+C-2019,R003,Sushi Nook,Friday,18:00-19:00,normal,60,44,25,19,30,discount,10,new_customers,0.05,100,30,5,70,7,26,neutral,2026-05-15T18:02:00
+C-2020,R003,Sushi Nook,Sunday,12:00-13:00,normal,60,50,40,10,30,discount,10,nearby_repeat_customers,0.07,70,30,5,70,7,26,neutral,2026-05-03T12:04:00
+C-2021,R003,Sushi Nook,Friday,18:00-19:00,local_event,60,48,22,26,40,discount,15,nearby_repeat_customers,0.19,115,45,22,308,33,26,positive,2026-06-05T18:04:00
+C-2022,R001,Burger House,Friday,18:00-19:00,normal,100,80,45,55,45,discount,15,nearby_repeat_customers,0.17,180,45,31,387,58,22,positive,2026-06-26T18:32:00
+C-2023,R001,Burger House,Friday,18:00-19:00,heatwave,100,65,30,35,45,discount,15,nearby_repeat_customers,0.14,150,45,21,262,38,22,positive,2026-07-03T18:31:00
+C-2024,R002,Taco Loft,Friday,18:00-19:00,normal,80,60,32,48,45,discount,15,nearby_repeat_customers,0.17,155,45,26,312,47,19,positive,2026-07-10T18:03:00
+C-2025,R003,Sushi Nook,Friday,18:00-19:00,normal,60,46,24,22,45,discount,15,nearby_repeat_customers,0.18,110,45,20,280,29,26,positive,2026-07-17T18:04:00

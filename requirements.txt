@@ -1,0 +1,20 @@
+# Marketplace Rescue — Python dependencies
+# Verified against PyPI and by importing each package, 2026-08-03.
+#
+# ⚠️  REQUIRES PYTHON 3.11+
+#     rocketride declares requires_python>=3.10 but imports typing.NotRequired,
+#     which is 3.11+. On 3.10 it fails at import. Confirmed against rocketride 1.3.0.
+#     Check with: python3 -V
+
+falkordb>=1.6.2        # graph memory — pure python, any platform
+laser-sdk>=0.0.1       # live stream — Rust-backed, macOS universal2 wheel confirmed
+rocketride>=1.3.0      # workflow execution — needs Python 3.11+
+
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+httpx
+
+# Guild has no Python SDK. Agents are TypeScript on Guild's runtime, invoked
+# from Python via the `guild` CLI. See docs/SPONSOR_NOTES.md § 3.

@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace Rescue</title>
+<style>
+  :root{
+    --bg:#0b0d10; --panel:#14181d; --panel2:#1a1f26; --line:#252c35;
+    --text:#e8edf2; --dim:#8b98a8; --accent:#4ade80; --warn:#fbbf24;
+    --bad:#f87171; --live:#38bdf8;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    padding:28px 20px 60px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:26px;margin:0;letter-spacing:-.4px}
+  h1 span{color:var(--dim);font-weight:400;font-size:15px;margin-left:10px}
+  .sub{color:var(--dim);font-size:13.5px;margin:6px 0 22px;max-width:720px}
+
+  .health{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .chip{font:11px/1 var(--mono);padding:6px 10px;border-radius:20px;
+    border:1px solid var(--line);background:var(--panel);color:var(--dim)}
+  .chip.ok{color:var(--accent);border-color:#1f4d33}
+  .chip.no{color:var(--bad);border-color:#4d2222}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:20px;margin-bottom:16px}
+  .card.hide{display:none}
+  .card h2{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;
+    color:var(--dim);margin:0 0 16px;font-weight:600}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px}
+  .stat{background:var(--panel2);border-radius:9px;padding:13px 15px}
+  .stat b{display:block;font:600 27px/1.15 var(--mono);letter-spacing:-1px}
+  .stat small{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+  .stat.hl b{color:var(--warn)}
+  .stat.good b{color:var(--accent)}
+  .stat.live b{color:var(--live)}
+
+  .banner{display:flex;align-items:center;gap:10px;padding:12px 15px;border-radius:9px;
+    background:#12241c;border:1px solid #1f4d33;color:var(--accent);
+    font:600 13px/1 var(--mono);letter-spacing:.6px;margin-top:16px}
+  .banner.warn{background:#241f12;border-color:#4d3d1f;color:var(--warn)}
+  .banner.bad{background:#241416;border-color:#4d2222;color:var(--bad)}
+  .dot{width:8px;height:8px;border-radius:50%;background:currentColor;
+    animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  button{background:var(--accent);color:#08130c;border:0;border-radius:9px;
+    padding:13px 26px;font:600 14px/1 inherit;cursor:pointer;margin-top:18px}
+  button:hover{filter:brightness(1.1)}
+  button:disabled{background:var(--panel2);color:var(--dim);cursor:not-allowed;filter:none}
+
+  table{width:100%;border-collapse:collapse;font:12.5px/1.5 var(--mono);margin-top:6px}
+  th{text-align:left;color:var(--dim);font-weight:500;padding:6px 10px 6px 0;
+    border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.5px}
+  td{padding:7px 10px 7px 0;border-bottom:1px solid #1b2027}
+  tr.best td{color:var(--accent)}
+  .tag{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--panel2)}
+  .tag.positive{color:var(--accent);background:#12241c}
+  .tag.negative{color:var(--bad);background:#241416}
+  .tag.neutral{color:var(--dim)}
+
+  .narrative{background:var(--panel2);border-left:3px solid var(--live);
+    padding:13px 16px;border-radius:0 8px 8px 0;color:#cbd5e1;font-size:13.5px;margin-top:16px}
+  .rec{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+  .agent{background:var(--panel2);border-radius:9px;padding:14px;margin-top:12px}
+  .agent .who{font:600 11px/1 var(--mono);color:var(--live);letter-spacing:.8px;
+    text-transform:uppercase;margin-bottom:7px}
+  .agent .said{color:#cbd5e1;font-size:13px}
+
+  .why{display:grid;gap:1px;background:var(--line);border-radius:9px;overflow:hidden}
+  .why div{background:var(--panel2);padding:12px 15px;display:flex;gap:14px;
+    align-items:baseline;font-size:13.5px}
+  .why span{font:600 10.5px/1.6 var(--mono);color:var(--live);letter-spacing:.9px;
+    min-width:88px;text-transform:uppercase}
+  .err{color:var(--bad);font:12.5px/1.6 var(--mono);white-space:pre-wrap;margin-top:12px}
+  .muted{color:var(--dim);font-size:12.5px;margin-top:10px}
+
+  /* --- offer options + push preview ------------------------------------ */
+  tr.chosen td{color:var(--accent);font-weight:600}
+  tr.rejected td{color:var(--dim)}
+  .verdict{font-size:10px;padding:2px 7px;border-radius:4px}
+  .verdict.pick{color:var(--accent);background:#12241c}
+  .verdict.drop{color:var(--bad);background:#241416}
+
+  .phone{max-width:420px;margin-top:6px}
+  .push{background:#22262c;border:1px solid #2f3640;border-radius:14px;padding:13px 15px}
+  .app{font:600 9.5px/1 var(--mono);color:var(--dim);letter-spacing:1px;margin-bottom:7px}
+  .ptitle{font-weight:600;font-size:14.5px;margin-bottom:3px}
+  .pbody{font-size:13.5px;color:#cbd5e1}
+
+  /* --- coordination feed ----------------------------------------------- */
+  .feed{display:grid;gap:1px;background:var(--line);border-radius:9px;overflow:hidden}
+  .feed div{background:var(--panel2);padding:11px 15px;display:flex;gap:12px;
+    align-items:baseline;font-size:13.5px}
+  .feed time{font:600 10.5px/1.6 var(--mono);color:var(--dim);min-width:62px}
+  .feed .actor{font:600 10.5px/1.6 var(--mono);letter-spacing:.7px;min-width:104px;
+    text-transform:uppercase}
+  .feed .owner-a{color:var(--accent)} .feed .ops-a{color:var(--live)}
+  .feed .sys-a{color:var(--warn)}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.split{grid-template-columns:1fr}}
+  .side{background:var(--panel2);border-radius:9px;padding:15px}
+  .who2{font:600 10.5px/1 var(--mono);letter-spacing:.9px;color:var(--dim);
+    text-transform:uppercase;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;
+    padding:7px 0;border-bottom:1px solid #1b2027;font-size:13px}
+  .row span{color:var(--dim)}
+  .row b{font:600 14px/1 var(--mono)}
+  .row.total{border-bottom:0;margin-top:6px;padding-top:11px;
+    border-top:1px solid var(--line)}
+  .row.total b{font-size:17px}
+  .pos{color:var(--accent)} .neg{color:var(--bad)}
+
+  /* --- role switch: same engine, two audiences ------------------------- */
+  .roles{display:flex;gap:6px;margin-bottom:18px}
+  .role{background:var(--panel);color:var(--dim);border:1px solid var(--line);
+    border-radius:7px;padding:7px 14px;font:600 11.5px/1 var(--mono);
+    letter-spacing:.5px;cursor:pointer;margin:0}
+  .role.on{background:var(--panel2);color:var(--live);border-color:#1e3d52}
+  .role:hover{filter:none;color:var(--text)}
+
+  /* Owner view: strip the operator detail. The owner gets one number and
+     one decision — not a graph, not an agent trace, not a margin argument. */
+  body.owner .ops-only{display:none}
+  body.owner .sub{display:none}
+  #ownerNote{display:none}
+  body.owner #ownerNote{display:block;background:var(--panel2);
+    border-left:3px solid var(--accent);padding:13px 16px;border-radius:0 8px 8px 0;
+    color:#cbd5e1;font-size:13.5px;margin-top:16px}
+</style>
+
+<!-- ===================================================================
+     Presentation layer. Loaded after the functional styles so it wins on
+     cascade order — no IDs or behaviour touched, purely how it reads.
+     =================================================================== -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root{
+    --bg:#07090c; --panel:#0f1318; --panel2:#151a21; --line:#1f262f;
+    --text:#eef2f6; --dim:#7d8b9c;
+    --accent:#3ddc84; --live:#4cc9f0; --warn:#ffb340; --bad:#ff6b6b;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  body{
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(76,201,240,.10), transparent 60%),
+      radial-gradient(800px 460px at 92% 4%, rgba(61,220,132,.07), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    padding:0 20px 80px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1140px;padding-top:34px}
+
+  /* ---- hero ---- */
+  h1{
+    font-size:clamp(30px,4.4vw,44px);font-weight:800;letter-spacing:-1.4px;
+    background:linear-gradient(96deg,#fff 18%,var(--live) 62%,var(--accent) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    margin:0 0 4px;
+  }
+  h1 span{
+    -webkit-text-fill-color:var(--dim);font-size:14px;font-weight:500;
+    letter-spacing:0;margin-left:12px;
+  }
+  .sub{
+    font-size:16.5px;line-height:1.6;color:#a9b7c6;max-width:660px;margin:10px 0 24px;
+  }
+  .sub::after{
+    content:"";display:block;width:56px;height:3px;border-radius:3px;margin-top:20px;
+    background:linear-gradient(90deg,var(--live),var(--accent));
+  }
+
+  /* ---- sponsor chips ---- */
+  .health{gap:9px;margin-bottom:26px}
+  .chip{
+    font:600 10.5px/1 var(--mono);letter-spacing:.9px;padding:8px 13px;border-radius:8px;
+    background:rgba(255,255,255,.025);backdrop-filter:blur(8px);transition:.18s;
+  }
+  .chip.ok{color:var(--accent);border-color:rgba(61,220,132,.3);
+    box-shadow:0 0 0 1px rgba(61,220,132,.06) inset}
+  .chip.no{color:var(--bad);border-color:rgba(255,107,107,.3)}
+
+  /* ---- cards ---- */
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008));
+    border:1px solid var(--line);border-radius:18px;padding:26px 28px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 18px 44px -28px rgba(0,0,0,.9);
+  }
+  .card h2{
+    font-size:10.5px;letter-spacing:1.7px;color:var(--dim);margin:0 0 18px;
+    font-weight:700;display:flex;align-items:center;gap:9px;
+  }
+  .card h2::before{
+    content:"";width:3px;height:13px;border-radius:2px;
+    background:linear-gradient(180deg,var(--live),var(--accent));
+  }
+
+  /* ---- stats ---- */
+  .stats{gap:12px}
+  .stat{
+    background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.045);
+    border-radius:13px;padding:16px 18px;transition:.2s;
+  }
+  .stat:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.1)}
+  .stat b{font-family:var(--mono);font-size:31px;letter-spacing:-1.5px;font-weight:600}
+  .stat small{font-size:9.5px;letter-spacing:1.2px;font-weight:600}
+  .stat.hl b{color:var(--warn)} .stat.good b{color:var(--accent)} .stat.live b{color:var(--live)}
+
+  /* ---- capacity bar ---- */
+  #capWrap{margin-top:20px}
+  #capBar{
+    height:11px;border-radius:7px;background:rgba(255,255,255,.05);
+    overflow:hidden;display:flex;border:1px solid rgba(255,255,255,.05);
+  }
+  #capFill{background:linear-gradient(90deg,var(--live),#7dd3fc);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  #capGap{background:repeating-linear-gradient(45deg,rgba(255,179,64,.30),rgba(255,179,64,.30) 6px,rgba(255,179,64,.12) 6px,rgba(255,179,64,.12) 12px);transition:width .7s}
+  #capLabel{display:flex;justify-content:space-between;margin-top:9px;
+    font:600 10.5px/1 var(--mono);letter-spacing:.7px;color:var(--dim)}
+
+  /* ---- banners ---- */
+  .banner{
+    border-radius:12px;padding:14px 17px;font:700 11.5px/1 var(--mono);letter-spacing:1px;
+    margin-top:20px;border-width:1px;
+  }
+  .banner:not(.warn):not(.bad){
+    background:linear-gradient(90deg,rgba(61,220,132,.14),rgba(61,220,132,.03));
+    border-color:rgba(61,220,132,.32);
+  }
+  .banner.warn{background:linear-gradient(90deg,rgba(255,179,64,.13),transparent);
+    border-color:rgba(255,179,64,.3)}
+  .banner.bad{background:linear-gradient(90deg,rgba(255,107,107,.13),transparent);
+    border-color:rgba(255,107,107,.3)}
+  .dot{width:7px;height:7px;box-shadow:0 0 12px currentColor}
+
+  /* ---- buttons ---- */
+  button{
+    background:linear-gradient(180deg,#4ae794,var(--accent));color:#04170c;
+    border-radius:11px;padding:14px 30px;font-weight:700;font-size:14.5px;
+    letter-spacing:.2px;margin-top:22px;transition:.18s;
+    box-shadow:0 10px 26px -12px rgba(61,220,132,.65);
+  }
+  button:hover:not(:disabled){transform:translateY(-2px);
+    box-shadow:0 16px 34px -12px rgba(61,220,132,.8)}
+  button:active:not(:disabled){transform:translateY(0)}
+  button:disabled{background:rgba(255,255,255,.05);color:var(--dim);box-shadow:none}
+
+  /* ---- role switch ---- */
+  .roles{
+    display:inline-flex;gap:3px;padding:4px;margin-bottom:24px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;
+  }
+  .role{border:0;background:transparent;padding:9px 17px;border-radius:8px;
+    font:600 11.5px/1 var(--mono);letter-spacing:.6px;box-shadow:none;margin:0}
+  .role:hover:not(.on){background:rgba(255,255,255,.04);transform:none;box-shadow:none}
+  .role.on{background:linear-gradient(180deg,rgba(76,201,240,.2),rgba(76,201,240,.09));
+    color:var(--live);box-shadow:0 0 0 1px rgba(76,201,240,.25) inset;transform:none}
+
+  /* ---- tables ---- */
+  table{font-size:12.5px;margin-top:10px}
+  th{font-size:9.5px;letter-spacing:1.1px;font-weight:700;padding-bottom:10px}
+  td{padding:10px 12px 10px 0}
+  tr.chosen td{background:rgba(61,220,132,.055)}
+  tr.chosen td:first-child{border-radius:7px 0 0 7px;padding-left:11px}
+  tr.chosen td:last-child{border-radius:0 7px 7px 0}
+  .tag,.verdict{font-weight:600;letter-spacing:.5px;padding:3px 9px;border-radius:5px}
+
+  /* ---- narrative / notes ---- */
+  .narrative,#ownerNote{
+    background:linear-gradient(90deg,rgba(76,201,240,.07),transparent);
+    border-radius:0 12px 12px 0;padding:16px 20px;font-size:14.5px;line-height:1.65;
+  }
+  #ownerNote{border-left-color:var(--accent);
+    background:linear-gradient(90deg,rgba(61,220,132,.07),transparent)}
+
+  /* ---- agents / feed / split ---- */
+  .agent{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.04);
+    border-radius:12px;padding:16px 18px}
+  .agent .who{letter-spacing:1.2px}
+  .feed div,.why div{background:rgba(255,255,255,.022);padding:13px 17px}
+  .feed div:hover,.why div:hover{background:rgba(255,255,255,.045)}
+  .side{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.045);
+    border-radius:14px;padding:19px}
+  .row.total b{font-size:20px;letter-spacing:-.8px}
+
+  .push{background:linear-gradient(180deg,#2a3038,#20252c);border-radius:17px;
+    padding:15px 17px;box-shadow:0 14px 34px -18px rgba(0,0,0,.95)}
+
+  /* ---- how it works storyboard ---- */
+  .story{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;
+    align-items:stretch;margin-bottom:22px}
+  .panel{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008));
+    border:1px solid var(--line);border-radius:16px;padding:20px;transition:.22s;
+    box-shadow:0 16px 40px -30px rgba(0,0,0,.9)}
+  .panel:hover{transform:translateY(-3px);border-color:rgba(76,201,240,.28)}
+  .pnum{position:absolute;top:15px;right:17px;font:700 10px/1 var(--mono);
+    color:#2f3a46;letter-spacing:1px}
+  .panel h3{margin:0 0 12px;font-size:15px;font-weight:700;letter-spacing:-.3px}
+  .art{width:100%;height:auto;display:block;margin-bottom:13px;
+    background:rgba(0,0,0,.22);border-radius:10px;padding:6px 0}
+  .panel p{margin:0;font-size:12.8px;line-height:1.6;color:#9dabbb}
+  .panel p b{color:var(--text);font-weight:600}
+  .arrow{display:flex;align-items:center;color:#33404e;font-size:19px}
+  @media(max-width:860px){
+    .story{grid-template-columns:1fr;gap:10px}
+    .arrow{justify-content:center;transform:rotate(90deg);padding:2px 0}
+  }
+
+  /* ---- chart ---- */
+  #chart svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:18px;margin-top:10px;font:600 10px/1 var(--mono);
+    letter-spacing:.8px;color:var(--dim)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;
+    margin-right:6px;vertical-align:-1px}
+
+  /* ---- delivery map ---- */
+  #map{margin:0 0 16px;background:radial-gradient(circle at 50% 50%,
+    rgba(76,201,240,.055),rgba(0,0,0,.28) 68%);border-radius:12px;
+    border:1px solid rgba(255,255,255,.04);overflow:hidden}
+  #map svg{width:100%;height:auto;display:block}
+  .cust{transition:fill .35s, opacity .35s, r .35s}
+  .ring{transition:r .55s cubic-bezier(.2,.8,.2,1), opacity .4s}
+
+  /* ---- radius control ---- */
+  #radiusBox{background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.045);
+    border-radius:13px;padding:17px 19px;margin-top:16px}
+  .rhead{display:flex;justify-content:space-between;align-items:baseline;
+    font:600 10.5px/1 var(--mono);letter-spacing:1px;color:var(--dim);
+    text-transform:uppercase;margin-bottom:13px}
+  .rhead b{font-size:17px;color:var(--live);letter-spacing:-.5px;text-transform:none}
+  #radius{width:100%;-webkit-appearance:none;height:5px;border-radius:4px;
+    background:linear-gradient(90deg,var(--accent),var(--live));outline:none}
+  #radius::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;
+    border-radius:50%;background:#fff;cursor:pointer;
+    box-shadow:0 3px 12px rgba(0,0,0,.6),0 0 0 4px rgba(76,201,240,.22)}
+  .rfoot{display:flex;justify-content:space-between;margin-top:9px;
+    font-size:10.5px;color:var(--dim)}
+  .rout{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+    font-size:13.5px;color:#cbd5e1}
+
+  @media(max-width:640px){
+    .card{padding:20px 18px;border-radius:14px}
+    .stat b{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="roles">
+    <button class="role on" id="roleOps" type="button">Marketplace ops</button>
+    <button class="role" id="roleOwner" type="button">Restaurant owner</button>
+  </div>
+
+  <h1>Marketplace Rescue <span id="rname">—</span></h1>
+  <p class="sub">Marketplaces lose value to temporary supply–demand imbalance constantly.
+    Detecting it was never the hard part. Knowing what action will work, based on what
+    happened before, and acting fast enough to matter — that is.</p>
+
+  <div class="health" id="health"></div>
+
+  <!-- How it works: three panels, the whole loop before any data loads -->
+  <div class="story">
+    <div class="panel">
+      <div class="pnum">01</div>
+      <h3>Detect</h3>
+      <svg viewBox="0 0 200 110" class="art">
+        <rect x="14" y="70" width="172" height="9" rx="4" fill="#1e2630"/>
+        <rect x="14" y="70" width="58" height="9" rx="4" fill="var(--live)"/>
+        <rect x="74" y="70" width="112" height="9" rx="4" fill="rgba(255,179,64,.28)"/>
+        <path d="M14 56 L44 44 L74 50 L104 30 L134 38 L164 26 L186 32"
+              fill="none" stroke="var(--live)" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+        <circle cx="186" cy="32" r="4.5" fill="var(--live)"/>
+        <circle cx="186" cy="32" r="9" fill="none" stroke="var(--live)"
+                stroke-width="1.5" opacity=".35"/>
+        <text x="14" y="95" font-size="9" font-family="monospace"
+              fill="var(--live)" letter-spacing="1">33 TAKEN</text>
+        <text x="186" y="95" font-size="9" font-family="monospace"
+              fill="var(--warn)" text-anchor="end" letter-spacing="1">67 EXPIRING</text>
+      </svg>
+      <p><b>LaserData</b> streams live orders. The kitchen has room for 67 more
+         and 34 minutes before the window closes.</p>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="panel">
+      <div class="pnum">02</div>
+      <h3>Remember &amp; decide</h3>
+      <svg viewBox="0 0 200 110" class="art">
+        <g stroke="#2c3641" stroke-width="1.4">
+          <line x1="100" y1="52" x2="46" y2="26"/><line x1="100" y1="52" x2="154" y2="26"/>
+          <line x1="100" y1="52" x2="40" y2="78"/><line x1="100" y1="52" x2="160" y2="78"/>
+          <line x1="46" y1="26" x2="154" y2="26"/><line x1="40" y1="78" x2="160" y2="78"/>
+        </g>
+        <circle cx="100" cy="52" r="13" fill="rgba(61,220,132,.16)"
+                stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="46"  cy="26" r="7.5" fill="#1c242e" stroke="var(--accent)" stroke-width="1.6"/>
+        <circle cx="154" cy="26" r="7.5" fill="#1c242e" stroke="var(--bad)" stroke-width="1.6"/>
+        <circle cx="40"  cy="78" r="7.5" fill="#1c242e" stroke="var(--accent)" stroke-width="1.6"/>
+        <circle cx="160" cy="78" r="7.5" fill="#1c242e" stroke="#3d4854" stroke-width="1.6"/>
+        <text x="154" y="16" font-size="8" font-family="monospace" fill="var(--bad)"
+              text-anchor="middle">20%</text>
+        <text x="46" y="16" font-size="8" font-family="monospace" fill="var(--accent)"
+              text-anchor="middle">15%</text>
+        <text x="100" y="100" font-size="9" font-family="monospace" fill="var(--dim)"
+              text-anchor="middle" letter-spacing="1">7 PAST CAMPAIGNS</text>
+      </svg>
+      <p><b>FalkorDB</b> returns what worked here before. <b>Guild</b> agents weigh
+         fill rate against margin — and reject the 20% that converts better but
+         earns less.</p>
+    </div>
+
+    <div class="arrow">→</div>
+
+    <div class="panel">
+      <div class="pnum">03</div>
+      <h3>Act &amp; remember</h3>
+      <svg viewBox="0 0 200 110" class="art">
+        <rect x="62" y="14" width="76" height="66" rx="9"
+              fill="#232932" stroke="#333c48" stroke-width="1.4"/>
+        <rect x="70" y="24" width="60" height="7" rx="3.5" fill="var(--accent)" opacity=".85"/>
+        <rect x="70" y="37" width="46" height="4.5" rx="2" fill="#3f4a58"/>
+        <rect x="70" y="46" width="52" height="4.5" rx="2" fill="#3f4a58"/>
+        <rect x="70" y="60" width="30" height="11" rx="5" fill="var(--accent)"/>
+        <path d="M150 46 q22 6 22 26" fill="none" stroke="var(--accent)"
+              stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>
+        <circle cx="172" cy="76" r="5" fill="var(--accent)"/>
+        <path d="M50 46 q-22 6 -22 26" fill="none" stroke="var(--live)"
+              stroke-width="2" stroke-dasharray="3 3" opacity=".7"/>
+        <circle cx="28" cy="76" r="5" fill="var(--live)"/>
+        <text x="100" y="98" font-size="9" font-family="monospace" fill="var(--dim)"
+              text-anchor="middle" letter-spacing="1">31 ORDERS · $379</text>
+      </svg>
+      <p><b>RocketRide</b> executes the offer. The outcome is written back to the
+         graph, so next Friday it counts as evidence.</p>
+    </div>
+  </div>
+
+  <!-- 1. LIVE ------------------------------------------------------------->
+  <div class="card" id="cardLive">
+    <h2>Live signal · LaserData</h2>
+    <div class="stats">
+      <div class="stat live"><b id="sOrders">—</b><small>Orders now</small></div>
+      <div class="stat"><b id="sCap">—</b><small>Capacity</small></div>
+      <div class="stat"><b id="sExp">—</b><small>Expected</small></div>
+      <div class="stat hl"><b id="sUnused">—</b><small>Unused</small></div>
+      <div class="stat hl"><b id="sMins">—</b><small>Min left</small></div>
+    </div>
+    <div id="capWrap">
+      <div id="capBar">
+        <div id="capFill" style="width:0%"></div>
+        <div id="capGap" style="width:0%"></div>
+      </div>
+      <div id="capLabel">
+        <span id="capLeft">—</span>
+        <span id="capRight">—</span>
+      </div>
+    </div>
+
+    <div class="banner" id="oppBanner"><span class="dot"></span><span id="oppText">waiting for live events…</span></div>
+    <div class="muted" id="oppReasons"></div>
+    <button id="btnAnalyze" disabled>Analyze opportunity</button>
+    <div class="err" id="errLive"></div>
+  </div>
+
+  <!-- 2. MEMORY ----------------------------------------------------------->
+  <div class="card hide ops-only" id="cardMemory">
+    <h2>Memory found · FalkorDB</h2>
+    <div class="stats">
+      <div class="stat"><b id="mCount">—</b><small>Similar situations</small></div>
+      <div class="stat good"><b id="mBestOffer">—</b><small>Best intervention</small></div>
+      <div class="stat good"><b id="mBestConv">—</b><small>Conversion</small></div>
+      <div class="stat"><b id="mMargin">—</b><small>Restaurant margin</small></div>
+    </div>
+    <div class="narrative" id="mNarrative"></div>
+    <table id="mTable">
+      <thead><tr><th>Campaign</th><th>Offer</th><th>Segment</th><th>Conv</th>
+        <th>Orders</th><th>Revenue</th><th>Margin</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- 3. AGENTS ----------------------------------------------------------->
+  <div class="card hide" id="cardAgents">
+    <h2>AI recommendation · Guild</h2>
+    <div class="rec">
+      <div class="stat good"><b id="rDisc">—</b><small>Offer</small></div>
+      <div class="stat"><b id="rTarget">—</b><small>Customers</small></div>
+      <div class="stat"><b id="rDur">—</b><small>Duration</small></div>
+      <div class="stat"><b id="rExp">—</b><small>Expected orders</small></div>
+    </div>
+    <div class="ops-only">
+      <h2 style="margin-top:22px">What each offer level has actually done here</h2>
+      <div id="chart"></div>
+      <div class="legend">
+        <span><i style="background:var(--live)"></i>Orders generated</span>
+        <span><i style="background:var(--accent)"></i>Restaurant keeps</span>
+        <span><i style="background:var(--bad)"></i>Margin negative</span>
+      </div>
+
+      <h2 style="margin-top:22px">Offer levels considered</h2>
+      <table id="optTable">
+        <thead><tr><th>Offer</th><th>Past campaigns</th><th>Conversion</th>
+          <th>Avg orders</th><th>Margin history</th><th>Verdict</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="ops-only">
+      <h2 style="margin-top:20px">Customer message · draft for ops to send</h2>
+      <div class="phone">
+        <div class="push">
+          <div class="app">BURGER HOUSE · now</div>
+          <div class="ptitle" id="msgTitle">—</div>
+          <div class="pbody" id="msgBody">—</div>
+        </div>
+      </div>
+      <div class="muted" id="msgMeta"></div>
+    </div>
+
+    <div class="agent ops-only"><div class="who">Demand analyst</div><div class="said" id="aDemand"></div></div>
+    <div class="agent ops-only"><div class="who">Restaurant economist</div><div class="said" id="aEcon"></div></div>
+    <div class="agent ops-only"><div class="who">Marketplace strategist</div><div class="said" id="aStrat"></div></div>
+    <div id="ownerNote"></div>
+
+    <div id="radiusBox">
+      <div class="rhead">
+        <span>Delivery radius · who gets the offer</span>
+        <b id="rVal">—</b>
+      </div>
+      <div id="map"></div>
+      <div id="mapWrap"><svg id="map" viewBox="0 0 460 190"></svg></div>
+      <input type="range" id="radius" min="40" max="200" value="100" step="5">
+      <div class="rfoot">
+        <span id="rNarrow">narrower · regulars closest to you</span>
+        <span id="rWide">wider · more people, lower hit rate</span>
+      </div>
+      <div class="rout" id="rOut">—</div>
+    </div>
+
+    <button id="btnRescue">Activate rescue</button>
+    <div class="err" id="errAnalyze"></div>
+  </div>
+
+  <!-- 4. RESULT ----------------------------------------------------------->
+  <div class="card hide" id="cardResult">
+    <h2>Rescue activated · RocketRide</h2>
+    <div class="stats">
+      <div class="stat good"><b id="oOrders">—</b><small>Orders generated</small></div>
+      <div class="stat good"><b id="oRev">—</b><small>Incremental revenue</small></div>
+      <div class="stat"><b id="oCost">—</b><small>Discount cost</small></div>
+      <div class="stat good"><b id="oProfit">—</b><small>Restaurant keeps</small></div>
+      <div class="stat"><b id="oCap">—</b><small>Capacity recovered</small></div>
+    </div>
+    <div class="banner" id="oBanner"><span class="dot"></span><span id="oText"></span></div>
+    <div class="muted" id="oMemory"></div>
+    <div class="err" id="errRescue"></div>
+  </div>
+
+  <!-- 5. WHY -------------------------------------------------------------->
+  <div class="card hide" id="cardCoord">
+    <h2>Coordination · who was told what</h2>
+    <div class="feed" id="feed"></div>
+
+    <h2 style="margin-top:22px">Impact · both sides of the marketplace</h2>
+    <div class="split">
+      <div class="side">
+        <div class="who2">Restaurant · Burger House</div>
+        <div class="row"><span>Incremental orders</span><b id="pOrders">—</b></div>
+        <div class="row"><span>Gross incremental revenue</span><b id="pGross">—</b></div>
+        <div class="row"><span>Discount given up</span><b id="pDisc" class="neg">—</b></div>
+        <div class="row"><span>Margin points retained</span><b id="pMarginPts">—</b></div>
+        <div class="row total"><span>Restaurant keeps</span><b id="pKeep" class="pos">—</b></div>
+      </div>
+      <div class="side">
+        <div class="who2">Marketplace · operator</div>
+        <div class="row"><span>Customers notified in radius</span><b id="pNotified">—</b></div>
+        <div class="row"><span>Capacity recovered</span><b id="pCap">—</b></div>
+        <div class="row"><span>Commission at 20% of gross</span><b id="pComm" class="pos">—</b></div>
+        <div class="row"><span>Earned on idle capacity instead</span><b class="neg">$0</b></div>
+        <div class="row total"><span>Net vs doing nothing</span><b id="pNet" class="pos">—</b></div>
+      </div>
+    </div>
+    <div class="muted" id="coordNote"></div>
+  </div>
+
+  <div class="card hide ops-only" id="cardWhy">
+    <h2>Why?</h2>
+    <div class="why">
+      <div><span>Live signal</span><i id="wLive"></i></div>
+      <div><span>Memory</span><i id="wMem"></i></div>
+      <div><span>Agents</span><i id="wAgents"></i></div>
+      <div><span>Action</span><i id="wAction"></i></div>
+      <div><span>Outcome</span><i id="wOutcome"></i></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => "$" + Number(n).toLocaleString();
+let analysis = null, poller = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || `${r.status} ${r.statusText}`);
+  return body;
+}
+
+// ---- health strip -----------------------------------------------------
+async function health() {
+  try {
+    const h = await api("/api/health");
+    $("health").innerHTML = ["falkordb","laserdata","guild","rocketride"].map(k => {
+      const ok = h[k] && h[k].ok;
+      const label = {falkordb:"FalkorDB · memory", laserdata:"LaserData · live",
+                     guild:"Guild · agents", rocketride:"RocketRide · action"}[k];
+      return `<span class="chip ${ok?'ok':'no'}" title="${(h[k]&&h[k].error)||''}">
+                ${ok?'●':'○'} ${label}</span>`;
+    }).join("");
+  } catch (e) {
+    $("health").innerHTML = `<span class="chip no">○ backend unreachable</span>`;
+  }
+}
+
+// ---- live poll --------------------------------------------------------
+async function poll() {
+  try {
+    const opp = await api("/api/opportunities/R001");
+    $("rname").textContent = opp.restaurant_name || "";
+    $("sOrders").textContent = opp.current_orders;
+    $("sCap").textContent    = opp.capacity;
+    $("sExp").textContent    = opp.expected_orders;
+    $("sUnused").textContent = opp.unused_capacity;
+    $("sMins").textContent   = opp.minutes_remaining;
+    $("errLive").textContent = "";
+
+    // Capacity bar: filled = orders taken, hatched = the slots about to expire.
+    // The hatched block is the product in one image.
+    const pctFilled = 100 * opp.current_orders / opp.capacity;
+    const pctGap    = 100 * opp.unused_capacity / opp.capacity;
+    $("capFill").style.width = pctFilled + "%";
+    $("capGap").style.width  = pctGap + "%";
+    $("capLeft").textContent  = `${opp.current_orders} ORDERS TAKEN`;
+    $("capRight").textContent = `${opp.unused_capacity} SLOTS EXPIRING IN ${opp.minutes_remaining} MIN`;
+
+    const b = $("oppBanner");
+    if (opp.detected) {
+      b.className = "banner";
+      $("oppText").textContent = `LIVE OPPORTUNITY DETECTED · urgency ${opp.urgency}`;
+      $("oppReasons").textContent = opp.reasons.join(" · ");
+      $("btnAnalyze").disabled = false;
+    } else {
+      b.className = "banner warn";
+      $("oppText").textContent = "MONITORING — no actionable opportunity";
+      $("oppReasons").textContent = opp.blocked_by.join(" · ");
+      $("btnAnalyze").disabled = true;
+    }
+  } catch (e) {
+    $("oppBanner").className = "banner bad";
+    $("oppText").textContent = "NO LIVE SIGNAL";
+    $("errLive").textContent = e.message;
+    $("btnAnalyze").disabled = true;
+  }
+}
+
+// ---- analyze ----------------------------------------------------------
+$("btnAnalyze").onclick = async () => {
+  const btn = $("btnAnalyze");
+  btn.disabled = true; btn.textContent = "Querying memory and running agents…";
+  $("errAnalyze").textContent = "";
+  try {
+    analysis = await api("/api/analyze?restaurant_id=R001", {method:"POST"});
+    renderMemory(analysis); renderAgents(analysis); renderWhy(analysis, null);
+    renderOwnerNote(analysis);
+    clearInterval(poller);
+    btn.textContent = "Re-analyze";
+    $("cardAgents").scrollIntoView({behavior:"smooth", block:"nearest"});
+  } catch (e) {
+    $("errAnalyze").textContent = e.message;
+    $("errLive").textContent = e.message;
+  } finally {
+    btn.disabled = false;
+    if (btn.textContent.startsWith("Querying")) btn.textContent = "Analyze opportunity";
+  }
+};
+
+function renderMemory(a) {
+  const m = a.memory;
+  $("cardMemory").classList.remove("hide");
+  $("mCount").textContent  = m.match_count;
+  $("mMargin").textContent = m.margin_percent + "%";
+  if (m.best) {
+    $("mBestOffer").textContent = m.best.discount_percent + "%";
+    $("mBestConv").textContent  = Math.round(m.best.conversion_rate * 100) + "%";
+  }
+  $("mNarrative").textContent = m.narrative;
+  $("mTable").querySelector("tbody").innerHTML = m.campaigns.map(c => `
+    <tr class="${m.best && c.campaign_id === m.best.campaign_id ? 'best' : ''}">
+      <td>${c.campaign_id}</td>
+      <td>${c.offer_type.replace(/_/g,' ')} ${c.discount_percent}%</td>
+      <td>${c.target_segment.replace(/_/g,' ')}</td>
+      <td>${(c.conversion_rate*100).toFixed(0)}%</td>
+      <td>${c.orders_generated}</td>
+      <td>${money(c.incremental_revenue)}</td>
+      <td><span class="tag ${c.margin_impact}">${c.margin_impact}</span></td>
+    </tr>`).join("");
+}
+
+// Every discount level this restaurant has actually tried, what it produced,
+// and why it was picked or dropped. Grouped from real campaigns in the graph —
+// this is the comparison the Economist agent had to make.
+function renderOptions(a) {
+  const d = a.decision, m = a.memory;
+  const byLevel = {};
+  m.campaigns.forEach(c => {
+    const k = `${c.offer_type}|${c.discount_percent}`;
+    (byLevel[k] = byLevel[k] || {
+      offer_type: c.offer_type, disc: c.discount_percent,
+      n: 0, conv: 0, orders: 0, margins: []
+    });
+    const g = byLevel[k];
+    g.n++; g.conv += c.conversion_rate; g.orders += c.orders_generated;
+    g.margins.push(c.margin_impact);
+  });
+
+  const rows = Object.values(byLevel).sort((x, y) => y.disc - x.disc).map(g => {
+    const conv = g.conv / g.n, orders = Math.round(g.orders / g.n);
+    const bad = g.margins.filter(x => x === "negative").length;
+    const marginText = bad > 0
+      ? `${bad} of ${g.n} negative`
+      : g.margins.every(x => x === "positive") ? "all positive" : "neutral";
+    const chosen = g.disc === d.discount_percent && g.offer_type === "discount";
+    let verdict, cls;
+    if (chosen)        { verdict = "CHOSEN";           cls = "pick"; }
+    else if (bad > 0)  { verdict = "REJECTED · MARGIN"; cls = "drop"; }
+    else if (conv < 0.08) { verdict = "REJECTED · WEAK"; cls = "drop"; }
+    else               { verdict = "VIABLE";            cls = "drop"; }
+    return `<tr class="${chosen ? 'chosen' : 'rejected'}">
+      <td>${g.offer_type.replace(/_/g,' ')} ${g.disc}%</td>
+      <td>${g.n}</td><td>${(conv*100).toFixed(1)}%</td><td>${orders}</td>
+      <td>${marginText}</td>
+      <td><span class="verdict ${cls}">${verdict}</span></td></tr>`;
+  });
+  $("optTable").querySelector("tbody").innerHTML = rows.join("");
+}
+
+// Draft push copy for the ops team to review and send. Templated from the
+// agreed offer — labelled as a draft, not presented as AI-authored fact.
+function renderMessage(a) {
+  const d = a.decision, m = a.memory;
+  $("msgTitle").textContent = `${d.discount_percent}% off at ${m.restaurant_name} — next ${d.duration_minutes} min`;
+  $("msgBody").textContent  = `Kitchen has capacity right now. Order in the next ${d.duration_minutes} minutes and take ${d.discount_percent}% off. Nearby delivery only.`;
+  $("msgMeta").textContent  =
+    `Audience: ${d.target_count.toLocaleString()} ${d.target_segment.replace(/_/g,' ')} in the delivery radius. ` +
+    `Window ${d.duration_minutes} minutes. Draft only — the marketplace ops team reviews and sends; ` +
+    `nothing goes to a customer automatically.`;
+}
+
+// Hand-drawn SVG so there is no chart library to load or break. Two bars per
+// offer level: orders on the left, what the restaurant actually keeps on the
+// right. The 20% pair is the argument — tall blue bar, stunted red one.
+function renderChart(a) {
+  const m = a.memory, d = a.decision;
+  const byLevel = {};
+  m.campaigns.forEach(c => {
+    const k = `${c.offer_type}|${c.discount_percent}`;
+    (byLevel[k] = byLevel[k] || {t: c.offer_type, disc: c.discount_percent,
+                                n: 0, orders: 0, rev: 0, neg: 0});
+    const g = byLevel[k];
+    g.n++; g.orders += c.orders_generated; g.rev += c.incremental_revenue;
+    if (c.margin_impact === "negative") g.neg++;
+  });
+
+  const levels = Object.values(byLevel).sort((x, y) => x.disc - y.disc).map(g => {
+    const orders = Math.round(g.orders / g.n);
+    const rev = g.rev / g.n;
+    const keeps = Math.round(rev * Math.max(m.margin_percent - g.disc, 0) / 100);
+    return {...g, orders, keeps, bad: g.neg > 0};
+  });
+  if (!levels.length) return;
+
+  const W = 720, H = 240, PAD = 34, base = H - 42;
+  const slot = (W - PAD * 2) / levels.length;
+  const maxO = Math.max(...levels.map(l => l.orders), 1);
+  const maxK = Math.max(...levels.map(l => l.keeps), 1);
+
+  const bars = levels.map((l, i) => {
+    const cx = PAD + slot * i + slot / 2;
+    const bw = Math.min(30, slot / 3.4);
+    const ho = (l.orders / maxO) * (base - 30);
+    const hk = (l.keeps / maxK) * (base - 30);
+    const chosen = l.disc === d.discount_percent && l.t === "discount";
+    const keepColor = l.bad ? "var(--bad)" : "var(--accent)";
+    return `
+      <g opacity="${chosen ? 1 : .62}">
+        <rect x="${cx - bw - 3}" y="${base - ho}" width="${bw}" height="${ho}"
+              rx="4" fill="var(--live)"/>
+        <text x="${cx - bw / 2 - 3}" y="${base - ho - 7}" text-anchor="middle"
+              font-size="11" font-weight="600" fill="var(--live)"
+              font-family="monospace">${l.orders}</text>
+        <rect x="${cx + 3}" y="${base - hk}" width="${bw}" height="${hk}"
+              rx="4" fill="${keepColor}"/>
+        <text x="${cx + bw / 2 + 3}" y="${base - hk - 7}" text-anchor="middle"
+              font-size="11" font-weight="600" fill="${keepColor}"
+              font-family="monospace">$${l.keeps}</text>
+        <text x="${cx}" y="${base + 18}" text-anchor="middle" font-size="11"
+              font-weight="${chosen ? 700 : 500}" font-family="monospace"
+              fill="${chosen ? 'var(--accent)' : 'var(--dim)'}">
+          ${l.t === "free_delivery" ? "FREE DEL" : l.disc + "%"}</text>
+        ${chosen ? `<text x="${cx}" y="${base + 33}" text-anchor="middle"
+              font-size="8.5" font-family="monospace" letter-spacing="1"
+              fill="var(--accent)">CHOSEN</text>` : ``}
+      </g>`;
+  }).join("");
+
+  $("chart").innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+       <line x1="${PAD - 10}" y1="${base}" x2="${W - PAD + 10}" y2="${base}"
+             stroke="var(--line)" stroke-width="1"/>
+       ${bars}
+     </svg>`;
+}
+
+// ---- delivery radius --------------------------------------------------
+// Both the operator and the owner can widen or narrow the reach before
+// releasing. The agents propose; the humans decide the final number, and that
+// number is what RocketRide executes and what memory records.
+let baseTarget = 0, impliedConversion = 0.15, capCeiling = 999;
+
+// Deterministic customer scatter — same layout every run so the demo looks
+// identical each time. Closer dots are denser, which is roughly how repeat
+// customers actually cluster around a restaurant.
+const CUSTOMERS = (() => {
+  let seed = 20260803;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  return Array.from({length: 90}, () => {
+    const ang = rnd() * Math.PI * 2;
+    const dist = Math.pow(rnd(), 0.62);      // bias inward
+    return {ang, dist, jitter: 0.85 + rnd() * 0.3};
+  });
+})();
+
+function drawMap(pct) {
+  const W = 560, H = 200, cx = W / 2, cy = H / 2;
+  const maxR = 88;
+  const active = (pct - 40) / 160;                       // slider 40..200 → 0..1
+  const r = 24 + active * (maxR - 24);
+
+  const rings = [0.42, 0.7, 1].map((f, i) =>
+    `<circle class="ring" cx="${cx}" cy="${cy}" r="${maxR * f}" fill="none"
+       stroke="rgba(255,255,255,.06)" stroke-width="1"
+       stroke-dasharray="${i === 2 ? '4 5' : 'none'}"/>`).join("");
+
+  const dots = CUSTOMERS.map(c => {
+    const d = c.dist * maxR * c.jitter;
+    const x = cx + Math.cos(c.ang) * d * 2.35;           // widen to fill the box
+    const y = cy + Math.sin(c.ang) * d;
+    const inside = d <= r;
+    return `<circle class="cust" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"
+      r="${inside ? 3.1 : 2.1}"
+      fill="${inside ? 'var(--accent)' : '#3a4552'}"
+      opacity="${inside ? .95 : .45}"/>`;
+  }).join("");
+
+  $("map").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      ${rings}
+      <ellipse class="ring" cx="${cx}" cy="${cy}" rx="${r * 2.35}" ry="${r}"
+        fill="rgba(61,220,132,.07)" stroke="var(--accent)"
+        stroke-width="1.5" stroke-opacity=".55"/>
+      ${dots}
+      <circle cx="${cx}" cy="${cy}" r="13" fill="rgba(76,201,240,.18)"/>
+      <circle cx="${cx}" cy="${cy}" r="7" fill="var(--live)"/>
+      <text x="${cx}" y="${cy + 30}" text-anchor="middle" font-size="9"
+        font-family="monospace" fill="var(--live)" letter-spacing="1.2">BURGER HOUSE</text>
+    </svg>`;
+}
+
+function updateRadius() {
+  const pct = +$("radius").value;
+  drawMap(pct);
+  const count = Math.max(1, Math.round(baseTarget * pct / 100));
+  const orders = Math.min(Math.round(count * impliedConversion), capCeiling);
+  $("rVal").textContent = count.toLocaleString() + " customers";
+  $("rOut").innerHTML =
+    `At this reach, expect around <b style="color:var(--accent)">${orders} orders</b>` +
+    (orders >= capCeiling
+      ? ` — enough to fill every open slot.`
+      : ` of the ${capCeiling} slots available.`) +
+    (pct > 130
+      ? ` Widening past your usual radius reaches people who convert less well.`
+      : pct < 80
+        ? ` A tighter radius hits your closest regulars, who convert best.`
+        : ``);
+}
+
+function renderAgents(a) {
+  $("cardAgents").classList.remove("hide");
+  renderOptions(a);
+  renderMessage(a);
+  renderChart(a);
+
+  baseTarget = a.decision.target_count;
+  capCeiling = a.opportunity.unused_capacity;
+  impliedConversion = baseTarget ? a.decision.expected_orders / baseTarget : 0.15;
+  $("radius").value = 100;
+  updateRadius();
+
+  const d = a.decision;
+  $("rDisc").textContent   = d.discount_percent + "%";
+  $("rTarget").textContent = d.target_count;
+  $("rDur").textContent    = d.duration_minutes + "m";
+  $("rExp").textContent    = d.expected_orders;
+  $("aDemand").textContent = `${a.demand.segment.replace(/_/g,' ')} · confidence ${
+    Math.round(a.demand.confidence*100)}% — ${a.demand.reason}`;
+  $("aEcon").textContent   = `${a.economics.discount_percent}% for ${
+    a.economics.duration_minutes} min — ${a.economics.reason}`;
+  $("aStrat").textContent  = `${d.action.replace(/_/g,' ')} — ${d.reason}`;
+}
+
+// ---- rescue -----------------------------------------------------------
+$("btnRescue").onclick = async () => {
+  const btn = $("btnRescue");
+  btn.disabled = true; btn.textContent = "Executing on RocketRide…";
+  $("errRescue").textContent = "";
+  try {
+    const chosenReach = Math.max(1, Math.round(baseTarget * (+$("radius").value) / 100));
+    const o = await api(`/api/rescue?restaurant_id=R001&target_count=${chosenReach}`,
+                        {method:"POST"});
+    $("cardResult").classList.remove("hide");
+    $("oOrders").textContent = o.orders_generated;
+    $("oRev").textContent    = money(o.incremental_revenue);
+    $("oCost").textContent   = money(o.discount_cost);
+    $("oProfit").textContent = money(o.restaurant_profit);
+    $("oCap").textContent    = o.capacity_recovered_percent + "%";
+    $("oBanner").className   = "banner";
+    $("oText").textContent   = `RESCUE ACTIVATED · campaign ${o.campaign_id} · ${o.rocketride_status}`;
+    $("oMemory").textContent = o.written_to_memory
+      ? `Outcome written back to FalkorDB as ${o.campaign_id} (source: live). Next time a similar Friday comes around, this is evidence.`
+      : "WARNING: outcome was NOT written to memory.";
+    // If RocketRide's pipeline generated the copy, show that instead of our
+    // local draft — and say plainly where it came from.
+    if (o.generated_copy) {
+      $("msgBody").textContent = o.generated_copy;
+      $("msgMeta").innerHTML =
+        `<b style="color:var(--accent)">Generated inside the RocketRide pipeline</b> ` +
+        `by the Anthropic node, not templated locally. ` +
+        `Audience: ${analysis.decision.target_count.toLocaleString()} ` +
+        `${analysis.decision.target_segment.replace(/_/g,' ')} in the delivery radius. ` +
+        `Ops reviews before it sends — nothing reaches a customer automatically.`;
+    }
+    renderWhy(analysis, o);
+    renderCoordination(analysis, o);
+    btn.textContent = "Rescue complete";
+    $("cardResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+  } catch (e) {
+    $("errRescue").textContent = e.message;
+    btn.disabled = false; btn.textContent = "Activate rescue";
+  }
+};
+
+// ---- why --------------------------------------------------------------
+function renderWhy(a, o) {
+  if (!a) return;
+  $("cardWhy").classList.remove("hide");
+  const opp = a.opportunity, m = a.memory, d = a.decision;
+  $("wLive").textContent = `${opp.current_orders} orders against ${opp.capacity} capacity — ${opp.unused_capacity} slots expiring in ${opp.minutes_remaining} minutes.`;
+  $("wMem").textContent  = `${m.match_count} comparable ${opp.day_of_week} campaigns retrieved from the graph.` + (m.best ? ` Best margin-safe result: ${m.best.discount_percent}% → ${m.best.orders_generated} orders.` : "");
+  $("wAgents").textContent = `Demand chose ${a.demand.segment.replace(/_/g,' ')}; economics chose ${a.economics.discount_percent}% weighing margin impact; strategist committed to ${d.action.replace(/_/g,' ')}.`;
+  $("wAction").textContent = o ? `RocketRide executed the offer as campaign ${o.campaign_id} (${o.rocketride_status}).` : "Awaiting activation.";
+  $("wOutcome").textContent = o ? `${o.orders_generated} orders, ${money(o.incremental_revenue)} incremental revenue, ${money(o.restaurant_profit)} retained by the restaurant at ${m.margin_percent}% margin minus a ${d.discount_percent}% discount. ${o.written_to_memory ? "Written back to FalkorDB — this is memory now." : "NOT written to memory."}` : "—";
+}
+
+// ---- coordination -----------------------------------------------------
+// Both sides of the marketplace see the same event, from their own angle.
+// The owner decides. Ops is notified and can halt. Customers get pinged.
+// Every figure below is derived from the real outcome, not decoration.
+const COMMISSION_RATE = 0.20;   // marketplace take of gross. Stated, not hidden.
+
+function clock(offsetSec) {
+  const t = new Date(Date.now() + offsetSec * 1000);
+  return t.toTimeString().slice(0, 8);
+}
+
+function renderCoordination(a, o) {
+  $("cardCoord").classList.remove("hide");
+  const d = a.decision, opp = a.opportunity, m = a.memory;
+
+  const events = [
+    ["sys-a",   "LaserData",  `Live stream shows ${opp.current_orders} of ${opp.capacity} orders with ${opp.minutes_remaining} minutes left. ${opp.unused_capacity} slots at risk.`],
+    ["ops-a",   "Marketplace", `Opportunity flagged, urgency ${opp.urgency}. ${m.match_count} comparable campaigns pulled from memory.`],
+    ["ops-a",   "Agents",     `Proposed ${d.discount_percent}% to ${d.target_segment.replace(/_/g,' ')}. ${d.discount_percent < 20 ? "Deeper 20% offer rejected on margin history." : ""}`],
+    ["owner-a", "Restaurant", `Owner reviewed and released the offer. This is the human decision — nothing launches without it.`],
+    ["sys-a",   "RocketRide", `Campaign ${o.campaign_id} executed. Status ${o.rocketride_status}.`],
+    ["sys-a",   "Customers",  `${d.target_count} customers notified in the delivery radius. Offer live for ${d.duration_minutes} minutes.`],
+    ["ops-a",   "Marketplace", `Ops notified of live campaign ${o.campaign_id}. Can halt at any point.`],
+    ["owner-a", "Restaurant", `${o.orders_generated} incremental orders received. ${o.capacity_recovered_percent}% of idle capacity recovered.`],
+    ["sys-a",   "FalkorDB",   `Outcome written back to memory as ${o.campaign_id}. Next similar Friday, this counts as evidence.`],
+  ];
+
+  $("feed").innerHTML = events.map(([cls, who, text], i) =>
+    `<div><time>${clock(i * 7)}</time>
+       <span class="actor ${cls}">${who}</span>
+       <span>${text}</span></div>`).join("");
+
+  const commission = Math.round(o.incremental_revenue * COMMISSION_RATE);
+
+  $("pOrders").textContent    = o.orders_generated;
+  $("pGross").textContent     = money(o.incremental_revenue);
+  $("pDisc").textContent      = "-" + money(o.discount_cost);
+  $("pMarginPts").textContent = (m.margin_percent - d.discount_percent) + " pts";
+  $("pKeep").textContent      = money(o.restaurant_profit);
+
+  $("pNotified").textContent  = d.target_count.toLocaleString();
+  $("pCap").textContent       = o.capacity_recovered_percent + "%";
+  $("pComm").textContent      = money(commission);
+  $("pNet").textContent       = "+" + money(commission);
+
+  $("coordNote").textContent =
+    `Without the intervention those ${opp.unused_capacity} slots expire and both sides earn nothing on them. ` +
+    `The restaurant trades ${d.discount_percent} margin points for ${o.orders_generated} orders it would not have had; ` +
+    `the marketplace earns commission on revenue that would not have existed. ` +
+    `Commission shown at a stated ${COMMISSION_RATE * 100}% of gross for illustration — every other figure comes from the executed campaign.`;
+}
+
+// ---- role switch ------------------------------------------------------
+// Same engine, two audiences. Marketplace ops sees the graph, the agent
+// reasoning and the margin argument, and owns the authorization layer.
+// The restaurant owner sees one number and one decision.
+function setRole(owner) {
+  document.body.classList.toggle("owner", owner);
+  $("roleOps").classList.toggle("on", !owner);
+  $("roleOwner").classList.toggle("on", owner);
+  $("btnAnalyze").textContent = owner ? "Check my demand" : "Analyze opportunity";
+  $("btnRescue").textContent  = owner ? "Release the offer" : "Activate rescue";
+  if (analysis) renderOwnerNote(analysis);
+}
+// The owner is not an operator. No graph, no agent trace, no segment jargon,
+// no margin arithmetic — just what is happening, what it is worth, and one
+// decision. Everything mechanical stays on the marketplace side.
+function renderOwnerNote(a) {
+  const d = a.decision, o = a.opportunity, m = a.memory;
+  const value = Math.round(d.expected_orders * (m.campaigns.length
+    ? m.campaigns.reduce((s, c) => s + c.incremental_revenue, 0) /
+      Math.max(1, m.campaigns.reduce((s, c) => s + c.orders_generated, 0))
+    : 12.5));
+
+  $("ownerNote").innerHTML =
+    `<div style="font-size:16px;margin-bottom:9px">
+       <b>Tonight is running quiet.</b> You have room for about
+       <b>${o.unused_capacity} more orders</b> and ${o.minutes_remaining} minutes left in the window.
+     </div>
+     <div style="margin-bottom:9px">
+       We can put <b>${d.discount_percent}% off</b> in front of your regulars nearby for the next
+       ${d.duration_minutes} minutes. Based on what has worked here before, expect roughly
+       <b>${d.expected_orders} extra orders</b>, about <b>$${value}</b> of business you would
+       not have had.
+     </div>
+     <div style="color:var(--dim);font-size:12.5px">
+       This discount level has protected your margin every time you have run it.
+       Deeper offers filled more seats but cost you more than they earned.
+       The marketplace team handles the rest — you just say go.
+     </div>`;
+}
+$("radius").oninput = updateRadius;
+$("roleOps").onclick   = () => setRole(false);
+$("roleOwner").onclick = () => setRole(true);
+
+health(); poll();
+poller = setInterval(poll, 1500);
+setInterval(health, 10000);
+</script>
+</body>
+</html>

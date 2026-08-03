@@ -1,0 +1,37 @@
+# --- Secrets: never commit ---
+.env
+.env.local
+*.pem
+*.key
+secrets/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+.npm/
+
+# --- Guild (CLI-managed, do not hand-edit) ---
+guild-agents/**/.guild/
+guild-agents/**/guild.json
+# Each agent folder is its own git repo pointing at Guild's server. Nested repos
+# are invisible to a parent repo, so agent.ts would never reach GitHub. They are
+# moved aside as .git-guild-backup — restore with:
+#   mv guild-agents/<name>/.git-guild-backup guild-agents/<name>/.git
+guild-agents/**/.git-guild-backup/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Runtime artifacts ---
+*.log
+logs/
+.rocketride/

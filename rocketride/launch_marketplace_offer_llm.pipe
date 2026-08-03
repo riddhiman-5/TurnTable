@@ -1,0 +1,60 @@
+{
+  "name": "launch_marketplace_offer_llm",
+  "description": "Executes a marketplace rescue offer and generates the customer-facing push copy inside the pipeline. The agreed offer arrives as JSON on the webhook, is wrapped as a Question, and Claude drafts the notification text that ops reviews before sending.",
+  "version": 1,
+  "source": "offer_in",
+  "components": [
+    {
+      "id": "offer_in",
+      "provider": "webhook",
+      "name": "Offer input",
+      "description": "Receives {campaign_id, restaurant_id, discount_percent, target_segment, target_count, duration_minutes} from the Marketplace Rescue backend.",
+      "config": {}
+    },
+    {
+      "id": "as_question",
+      "provider": "question",
+      "name": "Wrap as question",
+      "description": "llm_anthropic consumes the 'questions' lane, so the raw offer JSON is encapsulated as a Question object first.",
+      "config": {},
+      "input": [
+        {
+          "lane": "text",
+          "from": "offer_in"
+        }
+      ]
+    },
+    {
+      "id": "copywriter",
+      "provider": "llm_anthropic",
+      "name": "Offer copywriter",
+      "description": "Drafts the push notification customers receive. Haiku for latency — this sits in the live path and the demo cannot wait on a slow model.",
+      "config": {
+        "anthropic.profile": "claude-haiku-4-5",
+        "apikey": "${ROCKETRIDE_ANTHROPIC_KEY}",
+        "extendedThinking": false
+      },
+      "input": [
+        {
+          "lane": "questions",
+          "from": "as_question"
+        }
+      ]
+    },
+    {
+      "id": "dispatch_ack",
+      "provider": "response",
+      "name": "Dispatch acknowledgement",
+      "description": "Returns the generated offer copy to the backend as the campaign record.",
+      "config": {
+        "laneName": "answers"
+      },
+      "input": [
+        {
+          "lane": "answers",
+          "from": "copywriter"
+        }
+      ]
+    }
+  ]
+}
